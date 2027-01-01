@@ -165,6 +165,49 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--san
 .punkte .leer { fill: none; stroke: var(--leise); stroke-width: 1.5; }
 .punkte figcaption, .punkte .erklaert { color: var(--leise); font-size: 1rem; line-height: 1.45; }
 .punkte + .quelle { margin-top: .875rem; }
+
+/* Schaubilder zu den Studien, erzeugt von werkzeuge/schaubilder.py */
+.schaubild { max-width: 23rem; margin-top: 1.125rem; }
+.schaubild figcaption { font-weight: 600; line-height: 1.4; }
+.schaubild p { font-size: 1rem; line-height: 1.45; }
+.schaubild svg { display: block; width: 100%; overflow: visible; }
+.schaubild .h1 { height: 1rem; }
+.schaubild .h2 { height: 2rem; }
+.schaubild .h4 { height: 4rem; }
+.schaubild .h5 { height: 6rem; }
+.schaubild .h11 { height: 11rem; }
+.schaubild .bogen { max-width: 15rem; height: auto; margin: .75rem auto 0; }
+.schaubild text { fill: var(--tinte); font-family: var(--sans); font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.schaubild .bogen text { font-size: 15px; }
+.schaubild .bogen .gross { font-family: var(--serif); font-size: 38px; }
+.schaubild text.hell { fill: var(--hell); font-weight: 600; }
+.schaubild .f-alle { fill: var(--leise); }
+.schaubild .f-tinte { fill: var(--tinte); }
+.schaubild .f-grau { fill: var(--linie); }
+.schaubild .f-sand { fill: var(--sand-tief); }
+.schaubild .ring { fill: var(--papier); stroke: var(--tinte); stroke-width: 2; }
+.schaubild .achse { stroke: var(--leise); stroke-width: 1; }
+.schaubild .gitter { stroke: var(--linie); stroke-width: 1; }
+.schaubild .verbindung { stroke: var(--leise); stroke-width: 2; }
+.schaubild .streuung { stroke: var(--sand-tief); stroke-width: 2; }
+.schaubild .spur, .schaubild .wert { fill: none; stroke-width: 16; }
+.schaubild .spur { stroke: var(--linie); }
+.schaubild .wert { stroke: var(--sand-tief); }
+.schaubild .reihe, .schaubild .fall { margin-top: .75rem; }
+.schaubild .reihe { font-weight: 600; }
+.schaubild .fall strong { display: block; font-weight: 600; }
+.schaubild .erklaert, .schaubild .achsentitel { margin-top: .5rem; color: var(--leise); }
+.schaubild .achsentitel { text-align: center; }
+.schaubild .achsentitel.links { margin-top: .75rem; text-align: left; }
+.schaubild .zeichen { margin-top: .75rem; padding: 0; list-style: none; font-size: 1rem; line-height: 1.45; }
+.schaubild .zeichen li { display: flex; gap: .5rem; padding: 0; border: 0; }
+.schaubild .probe { flex: none; width: .875rem; height: .875rem; margin-top: .3rem; }
+.schaubild .probe.f-tinte { background: var(--tinte); }
+.schaubild .probe.f-grau { background: var(--linie); }
+.schaubild .probe.f-sand { background: var(--sand-tief); }
+.schaubild .probe.ring { border: 2px solid var(--tinte); }
+.schaubild .probe.rund { border-radius: 50%; }
+.schaubild + .quelle { margin-top: .875rem; }
 .liste { display: flex; flex-wrap: wrap; gap: 0 2rem; }
 .alle { margin-top: 2.5rem; padding-top: .75rem; border-top: 1px solid var(--linie); }
 .lehre { margin-top: clamp(3rem, 5vw, 4.5rem); }
@@ -367,6 +410,8 @@ body:has(> main.rahmen) > .fuss { margin-top: auto; }
   .belege { margin-top: 8pt; }
   .belege li { padding-block: 6pt; }
   .punkte svg { max-width: 15rem; }
+  .schaubild { max-width: 17rem; }
+  .schaubild * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .orgel .rahmen { display: block; }
   .themen { margin-top: 14pt; }
   .themen li { grid-template-columns: 1fr 1fr; padding-block: 8pt; align-items: baseline; }
@@ -380,5 +425,5 @@ body:has(> main.rahmen) > .fuss { margin-top: auto; }
   .arbeiten li { padding-block: 2pt 6pt; }
   .titel a { padding-block: 3pt 1pt; }
   h2, h3, .vorspann, .anzahl { break-after: avoid; }
-  .belege li, .punkte, .rollen > div, .themen li, .lehre dl > div, .wege-zwei, .kontakt-zwei, .arbeiten li { break-inside: avoid; }
+  .belege li, .punkte, .schaubild, .rollen > div, .themen li, .lehre dl > div, .wege-zwei, .kontakt-zwei, .arbeiten li { break-inside: avoid; }
 }
