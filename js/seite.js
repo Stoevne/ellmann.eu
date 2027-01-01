@@ -1,6 +1,7 @@
 /* ellmann.eu: Die Seite ist ohne dieses Skript vollständig lesbar.
-   Es macht die Mailadresse anklickbar, markiert den aktuellen Abschnitt in der Navigation
-   und führt alte Links auf #impressum zur eigenen Impressumsseite. */
+   Es macht die Mailadresse anklickbar, markiert den aktuellen Abschnitt in der Navigation,
+   führt alte Links auf #impressum zur eigenen Impressumsseite und zeigt auf der Seite Veröffentlichungen
+   gleich alle Arbeiten, wenn jemand über einen Themenlink der Startseite kommt. */
 (() => {
   'use strict';
 
@@ -15,6 +16,22 @@
     const adresse = a.textContent.trim().replace(/\s*\(at\)\s*/, '@').replace(/\s*\(punkt\)\s*/g, '.');
     a.textContent = adresse;
     a.href = 'mailto:' + adresse;
+  });
+
+  // Veröffentlichungen: Wo die Startseite Arbeiten als Mitautor nennt, trägt ihr Themenlink ?alle, damit sie am Ziel zu sehen sind
+  const alle = document.getElementById('alle-zeigen');
+  if (alle && new URLSearchParams(location.search).has('alle')) {
+    alle.checked = true;
+    const ziel = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (ziel) ziel.scrollIntoView({ behavior: 'instant' });
+  }
+  // „Auch diese zeigen“ in einer Gruppe: Ein Etikett gibt seinem Häkchen den Fokus, und das steht oben auf der Seite.
+  // Damit niemand dorthin geworfen wird, setzt das Skript das Häkchen selbst und hält die Gruppe an ihrem Platz.
+  if (alle) for (const etikett of document.querySelectorAll('.aufdecken')) etikett.addEventListener('click', (e) => {
+    e.preventDefault();
+    const gruppe = etikett.closest('section'), vorher = gruppe.getBoundingClientRect().top;
+    alle.checked = true;
+    scrollBy({ top: gruppe.getBoundingClientRect().top - vorher, behavior: 'instant' });
   });
 
   const kopf = document.querySelector('.kopf');

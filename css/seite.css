@@ -1,6 +1,8 @@
 /* ellmann.eu
    Farben: Graphit und Graustufen wie am Befundungsmonitor, Sand als einziger Akzent.
    Schriften und Bilder liegen auf dem eigenen Server, es wird nichts von außen geladen.
+   Schriftgrade: vier Stufen unter dem Namen, --s1 für Abschnitte, --s2 für die Forschungsfragen sowie Mail und Telefon,
+   --s3 für alle übrigen Zwischenüberschriften, --s4 für Vorspann und Kopfzeile.
    Umbrüche: ab 40em (640 px) steht das Porträt neben den drei Rollen, ab 47.5em (760 px) steht die Hand neben
    dem Namen und die Abschnitte bekommen zwei Spalten, ab 60em (960 px) beginnt die rechte Spalte überall auf
    derselben Achse: Seitenmitte plus halber Spaltenabstand. Maße in rem und em: Wer im Browser eine größere
@@ -9,8 +11,12 @@
 @font-face { font-family: "Name Serif"; src: url("../fonts/source-serif-4-60pt.woff2") format("woff2"); font-weight: 350; font-display: swap; }
 @font-face { font-family: "Text Serif"; src: url("../fonts/source-serif-4.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Text Sans"; src: url("../fonts/source-sans-3.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+/* Ersatzschriften mit den Maßen der eigenen: Kommt die eigene Schrift spät, verschiebt sich beim Wechsel nichts. */
+@font-face { font-family: "Ersatz Sans"; src: local("Arial"), local("Liberation Sans"), local("Roboto"); size-adjust: 93%; ascent-override: 110.1%; descent-override: 43%; line-gap-override: 0%; }
+@font-face { font-family: "Ersatz Serif"; src: local("Times New Roman"), local("Liberation Serif"), local("Noto Serif"); size-adjust: 109%; ascent-override: 95%; descent-override: 30.7%; line-gap-override: 0%; }
 
 :root {
+  color-scheme: light;
   --graphit: #28262b;
   --papier: #f5f5f6;
   --tinte: #232227;
@@ -21,8 +27,13 @@
   --sand: #dfba8c;
   --sand-tief: #9c7440;
 
-  --serif: "Text Serif", Georgia, "Times New Roman", serif;
-  --sans: "Text Sans", "Segoe UI", system-ui, sans-serif;
+  --serif: "Text Serif", "Ersatz Serif", Georgia, "Times New Roman", serif;
+  --sans: "Text Sans", "Ersatz Sans", "Segoe UI", system-ui, sans-serif;
+
+  --s1: clamp(2.5rem, 1.5rem + 3.6vw, 4.5rem);
+  --s2: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+  --s3: clamp(1.5rem, 1.35rem + .5vw, 1.75rem);
+  --s4: clamp(1.125rem, 1.05rem + .4vw, 1.3125rem);
 
   --rand: clamp(1.25rem, 5vw, 4rem);
   --luft: clamp(4rem, 7.6vw, 6.875rem);
@@ -33,16 +44,15 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--kopf) + 8px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: var(--papier); color: var(--tinte); font: 400 1.125rem/1.6 var(--sans); overflow-wrap: break-word; }
-h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
-ul { list-style: none; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
 img, svg { display: block; }
 h2, h3 { font-family: var(--serif); font-weight: 400; text-wrap: balance; }
-h2 { font-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.5rem); line-height: 1.04; letter-spacing: -.018em; }
-h3 { font-size: clamp(1.5rem, 1.3rem + .8vw, 1.875rem); line-height: 1.2; letter-spacing: -.008em; }
-p { text-wrap: pretty; }
+h2 { font-size: var(--s1); line-height: 1.04; letter-spacing: -.018em; }
+h3 { font-size: var(--s3); line-height: 1.2; letter-spacing: -.008em; }
+p, dd { text-wrap: pretty; }
 
-a { color: inherit; text-decoration: underline; text-decoration-color: var(--sand-tief); text-decoration-thickness: 1px; text-underline-offset: .24em; }
-a:hover { text-decoration-thickness: 3px; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--sand-tief); text-decoration-thickness: 1px; text-underline-offset: .24em; -webkit-tap-highlight-color: rgb(223 186 140 / .35); }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 /* Pfeil an Links, die aus der Seite hinausführen. Im Fließtext steht keiner. */
 .nach-aussen::after {
@@ -53,7 +63,7 @@ a:hover { text-decoration-thickness: 3px; }
 
 .rahmen { width: min(100% - 2 * var(--rand), 75rem); margin-inline: auto; }
 .abschnitt { padding-block: var(--luft); scroll-margin-top: -8px; }
-.vorspann { max-width: 30em; margin-top: 1.25rem; font-size: clamp(1.125rem, 1.05rem + .4vw, 1.3125rem); line-height: 1.5; }
+.vorspann { max-width: 30em; margin-top: 1.25rem; font-size: var(--s4); line-height: 1.5; }
 .unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sprung { position: absolute; left: .75rem; top: .5rem; z-index: 20; padding: .75rem 1.25rem; background: var(--hell); color: var(--graphit); }
 .sprung:not(:focus) { transform: translateY(-200%); }
@@ -66,7 +76,7 @@ a:hover { text-decoration-thickness: 3px; }
 .kopf ul { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: .75rem; font-size: clamp(.9375rem, 4.1vw, 1.125rem); }
 .kopf a { position: relative; display: flex; align-items: center; min-height: 3rem; text-decoration: none; }
 .kopf li a::after { content: ""; position: absolute; inset: auto 0 .5625rem; height: 2px; background: var(--sand); transform: scaleX(0); transform-origin: left; transition: transform .25s; }
-.kopf li a:hover::after, .kopf li a[aria-current]::after { transform: scaleX(1); }
+.kopf li a[aria-current]::after { transform: scaleX(1); }
 .kopf-name { font-family: var(--serif); font-size: 1.3125rem; white-space: nowrap; transition: opacity .25s, visibility .25s; }
 .js .kopf.name-steht .kopf-name { opacity: 0; visibility: hidden; }
 
@@ -74,34 +84,47 @@ a:hover { text-decoration-thickness: 3px; }
 .auftakt { --mm: min(100vw / 150, .19rem, 100vh / 280); position: relative; isolation: isolate; overflow: hidden; overflow: clip; background: var(--graphit); color: var(--hell); }
 .teil-a, .teil-b { position: relative; z-index: 1; }
 .teil-a { padding-top: 1.25rem; }
-.teil-b { padding-block: 2rem 2.75rem; }
+.teil-b { padding-block: 1rem 2.5rem; }
 .teil-b > * { max-width: 29rem; }
 .auftakt h1 { font: 350 min(20vw, 8.5rem, 24vh)/.94 "Name Serif", var(--serif); letter-spacing: -.022em; margin-left: -.035em; }
 .auftakt h1 span { display: block; }
 .auftakt .fach { margin-top: 1.125rem; font: 400 clamp(1.625rem, min(2.5vw, 5vh), 2.25rem)/1.14 var(--serif); letter-spacing: -.012em; }
 .auftakt .grade { margin-top: .625rem; color: var(--hell-leise); }
-.auftakt .kurz { font-size: clamp(1.125rem, 1.05rem + .35vw, 1.3125rem); line-height: 1.5; }
+.auftakt .kurz { font-size: var(--s4); line-height: 1.5; }
 .wege { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 2rem; margin-top: 1.75rem; }
 .wege a { display: inline-flex; align-items: center; min-height: 3rem; text-decoration-color: var(--sand); }
 .wege .knopf { padding: 0 1.875rem; background: var(--sand); color: var(--graphit); font-weight: 600; text-decoration: none; transition: background-color .2s; }
-.wege .knopf:hover { background: var(--hell); }
+.wege .knopf:active { background: #cfa878; }
+/* Der Knopf trägt dunkle Schrift auf dunklem Grund: Sein Rahmen bei Tastaturbedienung muss hell sein, sonst sieht man ihn nicht. */
+.wege .knopf:focus-visible { outline-color: var(--hell); }
+.bildzeile { position: relative; margin-top: 1.5rem; color: var(--hell-leise); font-size: 1rem; line-height: 1.45; }
 
 /* overflow: clip statt hidden, sonst scrollt der Browser den Auftakt in sich, sobald jemand mit der Tastatur auf den Knopf springt.
    Kein z-index an .aufnahme: Sonst mischt sich das Handbild nicht mehr mit den Tasten und steht in einem schwarzen Kasten. */
 .aufnahme { position: relative; width: calc(160 * var(--mm)); height: calc(230 * var(--mm)); margin: max(0px, 1rem - 8 * var(--mm)) 0 0 calc(50% - 76 * var(--mm)); }
 .aufnahme svg, .aufnahme img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .aufnahme svg { overflow: visible; }
-.aufnahme img { color: var(--hell-leise); mix-blend-mode: screen; -webkit-mask: linear-gradient(#000 84%, transparent 99%); mask: linear-gradient(#000 84%, transparent 99%); }
+.aufnahme img { color: var(--hell-leise); mix-blend-mode: screen; -webkit-mask: linear-gradient(#000 74%, rgb(0 0 0 / .35) 88%, transparent 98%); mask: linear-gradient(#000 74%, rgb(0 0 0 / .35) 88%, transparent 98%); }
 .unter, .ober, .ruecken { fill: var(--hell); }
 .unter { opacity: .075; }
 .ober { opacity: .13; }
 .ruecken { opacity: .05; }
 .a1 { fill: url(#klang); }
 .klaviatur { mask: url(#blende-oben); }
-.bildzeile { max-width: 36rem; padding-top: .75rem; color: var(--leise); font-size: 1rem; line-height: 1.5; }
+/* Wer mit der Tastatur kommt, kann die Linse mit den Pfeiltasten bewegen. Der Knopf zeigt sich nur, wenn er an der Reihe ist,
+   und liegt dann über der Bildzeile, wo die Linse nie hinkommt. */
+.linse-knopf { position: absolute; left: 0; top: 0; z-index: 1; padding: .75rem 1.25rem; border: 0; background: var(--hell); color: var(--graphit); font: inherit; font-size: 1.125rem; line-height: 1.3; text-align: left; }
+.linse-knopf:not(:focus-visible) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.linse-knopf:focus-visible { outline-color: var(--sand); }
+/* Solange der Knopf zu sehen ist, tritt die Bildzeile zurück, sonst schaut ihr Rest neben ihm hervor */
+.bildzeile:has(.linse-knopf:focus-visible) { color: transparent; }
+
+/* Abschnittsanfang: Überschrift, ab 60em daneben der Vorspann auf der rechten Achse */
+.anfang .vorspann { margin-top: 1.25rem; }
+.anfang .mehr { margin-top: .5rem; }
 
 /* Profil */
-.profil { --bild: min(52vw, 16.5rem); padding-block: clamp(3rem, 6vw, 5.5rem) 0; }
+.profil { --bild: min(52vw, 13.9375rem); padding-block: clamp(3rem, 6vw, 5.5rem) 0; }
 .profil .rahmen, .rollen { display: grid; gap: 2.75rem var(--spalt); }
 .portraet { width: var(--bild); height: auto; }
 .rollen p { margin-top: .75rem; }
@@ -111,29 +134,45 @@ a:hover { text-decoration-thickness: 3px; }
 /* Schwerpunkte */
 .themen { margin-top: clamp(2.25rem, 4.6vw, 4rem); border-bottom: 1px solid var(--linie); }
 .themen li { display: grid; gap: .5rem var(--spalt); padding-block: 1.5rem 1.625rem; border-top: 1px solid var(--linie); }
-.themen h3, .themen strong { font: 400 clamp(1.5625rem, 1.25rem + 1.3vw, 2.25rem)/1.14 var(--serif); letter-spacing: -.008em; }
-.themen .stufe { font-size: 1rem; line-height: 1.45; }
-.themen strong { margin-right: .375rem; }
+.themen .stufe, .fussnote { color: var(--leise); font-size: 1rem; line-height: 1.45; }
+.fussnote { max-width: 36rem; margin-top: 1rem; }
 
-/* Schichten: dieselbe Hand wie im Seitenkopf, quer geschnitten. Auf dem Handy stehen die beiden Hälften untereinander. */
+/* Schichten: dieselbe Hand wie im Seitenkopf, quer geschnitten. Auf dem Handy steht statt der beiden Reihen ein Raster. */
 .schichten { margin: 0; padding-block: clamp(2.75rem, 5.5vw, 5rem) clamp(2.25rem, 4vw, 3.5rem); background: var(--graphit); color: var(--hell-leise); isolation: isolate; }
 .reihe { display: grid; gap: 1.5rem 0; }
+.reihe picture { display: block; }
 .reihe img { width: 100%; height: auto; mix-blend-mode: screen; }
 .schichten figcaption { max-width: 44rem; margin-top: 1.5rem; font-size: 1rem; line-height: 1.5; text-wrap: balance; }
 
-/* Forschung */
-.fragen { display: grid; gap: clamp(2.5rem, 4.4vw, 4rem) var(--spalt); margin-top: clamp(2.5rem, 4.6vw, 4rem); }
-.antwort { margin-top: .75rem; }
-.quelle { margin-top: .625rem; color: var(--leise); font-size: 1rem; line-height: 1.45; }
-.quelle a { color: var(--tinte); }
-.quelle span { display: none; }
+/* Forschung: drei Fragen, je mit Antwort, Belegen und Quelle */
+.linien { margin-top: clamp(2.5rem, 4.6vw, 4rem); border-bottom: 1px solid var(--linie); }
+.linie { display: grid; gap: 1.25rem var(--spalt); padding-block: clamp(2rem, 3.6vw, 3rem) clamp(2.25rem, 4vw, 3.25rem); border-top: 1px solid var(--linie); }
+.linie h3 { font-size: var(--s2); line-height: 1.12; letter-spacing: -.012em; }
+.zeit { margin-bottom: .5rem; color: var(--leise); font-size: 1rem; line-height: 1.45; }
+.antwort { font-size: 1.3125rem; line-height: 1.45; }
+.belege { margin-top: 1.5rem; }
+.belege li { padding-block: 1.125rem 1rem; border-top: 1px solid var(--linie); }
+.quelle { margin-top: .25rem; color: var(--leise); font-size: 1rem; line-height: 1.45; }
+.quelle a { padding-block: .7rem; color: var(--tinte); }
+.befund > .mehr { margin-top: .25rem; padding-top: .25rem; border-top: 1px solid var(--linie); }
+/* Punktbild: jeder Punkt eine Untersuchung, gefüllt heißt vom Programm als verdächtig eingestuft. Die Erklärung steht darüber. */
+.punkte { margin-top: 1.125rem; }
+.punkte svg { width: 100%; max-width: 23rem; height: auto; margin-top: .5rem; }
+.punkte p { font-size: 1rem; line-height: 1.45; }
+.punkte figcaption + p, .punkte svg + p { margin-top: 1.125rem; }
+.punkte strong { display: block; font-weight: 600; }
+.punkte .voll { fill: none; stroke: var(--tinte); stroke-width: 9; stroke-linecap: round; }
+.punkte .leer { fill: none; stroke: var(--leise); stroke-width: 1.5; }
+.punkte figcaption, .punkte .erklaert { color: var(--leise); font-size: 1rem; line-height: 1.45; }
+.punkte + .quelle { margin-top: .875rem; }
 .liste { display: flex; flex-wrap: wrap; gap: 0 2rem; }
-.lehre { margin-top: clamp(3.5rem, 6vw, 5.5rem); padding-top: clamp(2.25rem, 4vw, 3.5rem); border-top: 1px solid var(--linie); }
-.lehre h3 { font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem); line-height: 1.12; letter-spacing: -.012em; }
-.lehre dl { display: grid; gap: 1.75rem var(--spalt); margin-top: 1.75rem; }
+.alle { margin-top: 2.5rem; padding-top: .75rem; border-top: 1px solid var(--linie); }
+.lehre { margin-top: clamp(3rem, 5vw, 4.5rem); }
+.lehre dl { display: grid; gap: 1.75rem var(--spalt); margin-top: 1.5rem; }
 .lehre dt { font-weight: 600; }
 
 /* Werdegang */
+#forschung + #werdegang { padding-top: 0; scroll-margin-top: calc(var(--luft) - 8px); }
 .wege-zwei { display: grid; gap: 3rem var(--spalt); margin-top: clamp(2rem, 4vw, 3.25rem); }
 .jahre { margin-top: 1.125rem; border-bottom: 1px solid var(--linie); }
 .jahre div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 1rem; padding-block: .8125rem; border-top: 1px solid var(--linie); }
@@ -142,10 +181,11 @@ a:hover { text-decoration-thickness: 3px; }
 /* Orgel: die Pfeifen und darunter ihr Querschnitt, wie in einer CT */
 .orgel { background: var(--graphit); color: var(--hell); }
 .orgel .rahmen { display: grid; gap: 2.5rem var(--spalt); }
-.orgel p { max-width: 34rem; margin-top: 1.25rem; font-size: clamp(1.125rem, 1.05rem + .35vw, 1.3125rem); line-height: 1.5; }
+.orgel h2 { font-size: var(--s2); line-height: 1.12; letter-spacing: -.012em; }
+.orgel p { max-width: 34rem; margin-top: 1.25rem; font-size: var(--s4); line-height: 1.5; }
 .orgel a { text-decoration-color: var(--sand); }
 .orgel .randnotiz { max-width: 30rem; color: var(--hell-leise); font-size: 1rem; }
-.pfeifen { width: 100%; max-width: 28rem; height: auto; }
+.pfeifen { width: 100%; max-width: 17rem; height: auto; }
 .spalt { fill: var(--graphit); }
 .lippe { fill: none; stroke: var(--graphit); opacity: .7; }
 .schnitt { stroke: var(--sand); vector-effect: non-scaling-stroke; }
@@ -153,25 +193,69 @@ a:hover { text-decoration-thickness: 3px; }
 /* Kontakt */
 .kontakt-zwei { display: grid; gap: 2.75rem var(--spalt); margin-top: clamp(2rem, 4vw, 3.25rem); }
 .kontakt-zwei h3 { font: 600 1.125rem/1.4 var(--sans); letter-spacing: 0; }
-.gross a { display: inline-flex; align-items: center; min-height: 3rem; margin-block: .25rem .375rem; font: 400 clamp(1.625rem, 1.2rem + 2vw, 2.5rem)/1.2 var(--serif); letter-spacing: -.012em; text-decoration-color: var(--sand-tief); text-decoration-thickness: 2px; text-underline-offset: .18em; overflow-wrap: anywhere; }
-.gross a:hover { text-decoration-thickness: 4px; }
+.gross a { display: inline-flex; align-items: center; min-height: 3rem; margin-block: .25rem .375rem; font: 400 var(--s2)/1.2 var(--serif); letter-spacing: -.012em; text-decoration-color: var(--sand-tief); text-decoration-thickness: 2px; text-underline-offset: .18em; overflow-wrap: anywhere; }
 .netz { margin-top: clamp(1.75rem, 3.4vw, 3rem); padding-top: .75rem; border-top: 1px solid var(--linie); }
 
 /* Fuß */
 .fuss { background: var(--graphit); color: var(--hell-leise); font-size: 1rem; }
-.fuss .rahmen { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2rem; padding-block: 2.5rem; }
+/* Kurze Unterseiten: Der Fuß steht am unteren Fensterrand, darunter bleibt kein heller Streifen */
+body:has(> main.rahmen) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+body:has(> main.rahmen) > .fuss { margin-top: auto; }
+.fuss .rahmen { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; padding-block: 2.5rem; }
 .fuss ul { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
 .fuss a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--hell); text-decoration-color: var(--sand); }
+.fuss .fuss-name { display: flex; font: 400 1.3125rem/1.3 var(--serif); text-decoration: none; }
 
-/* Impressum und Datenschutz */
+/* Impressum, Datenschutz, Seite nicht gefunden */
 .recht { max-width: 44rem; padding-block: clamp(3rem, 7vw, 6rem); }
-.recht h1 { font: 400 clamp(2.375rem, 1.5rem + 3vw, 3.75rem)/1.06 var(--serif); letter-spacing: -.018em; hyphens: auto; }
+.recht h1, .werke h1 { font: 400 clamp(2.375rem, 1.5rem + 3vw, 3.75rem)/1.06 var(--serif); letter-spacing: -.018em; hyphens: auto; }
 .recht h2 { margin-top: 2.5rem; font-size: 1.625rem; line-height: 1.2; letter-spacing: -.008em; }
 .recht p, .recht ul { margin-top: .75rem; }
 .recht li { margin-top: .375rem; padding-left: 1.25em; text-indent: -1.25em; }
 .recht li::before { content: "•"; display: inline-block; width: 1.25em; text-indent: 0; color: var(--sand-tief); }
-.recht .kern { margin-top: 1.5rem; font-size: 1.3125rem; line-height: 1.5; }
+.recht .kern, .werke .kern { margin-top: 1.5rem; font-size: 1.3125rem; line-height: 1.5; }
 .recht a { overflow-wrap: anywhere; }
+
+/* Veröffentlichungen: erzeugt von werkzeuge/veroeffentlichungen.py */
+.werke { max-width: 56rem; padding-block: clamp(3rem, 7vw, 6rem); }
+.werke .kern { max-width: 40rem; }
+.werke .stand, .anzahl, .wer, .wo { color: var(--leise); font-size: 1rem; line-height: 1.45; }
+.werke .stand { margin-top: .75rem; }
+.themenwahl { margin-top: 2rem; border-bottom: 1px solid var(--linie); }
+.themenwahl li { border-top: 1px solid var(--linie); }
+.themenwahl a { display: flex; align-items: center; min-height: 3rem; padding-block: .375rem; text-decoration: none; }
+.themenwahl a::after { content: ""; flex: none; width: .5em; height: .5em; margin-left: auto; border: solid var(--sand-tief); border-width: 0 1.5px 1.5px 0; transform: translate(-.2em, -.15em) rotate(45deg); }
+/* Zuerst stehen nur die Arbeiten als Erst- oder Letztautor da, das Häkchen blendet die übrigen an ihrem Platz ein.
+   Kennt ein Browser :has() nicht, verwirft er die Regel und zeigt von Anfang an alle. */
+.werke:not(:has(#alle-zeigen:checked)) .mit { display: none; }
+.aufdecken { display: none; align-items: center; min-height: 2.75rem; color: var(--tinte); text-decoration: underline; text-decoration-color: var(--sand-tief); text-decoration-thickness: 1px; text-underline-offset: .24em; cursor: pointer; }
+.werke:not(:has(#alle-zeigen:checked)) .aufdecken { display: inline-flex; }
+.umschalter { margin-top: 1.5rem; }
+.umschalter label { display: inline-flex; align-items: center; gap: .75rem; min-height: 3rem; cursor: pointer; }
+.umschalter input { appearance: none; -webkit-appearance: none; flex: none; width: 1.375rem; height: 1.375rem; margin: 0; border: 1.5px solid var(--leise); background: var(--papier); cursor: pointer; }
+.umschalter input:checked { border-color: var(--tinte); background: var(--tinte) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.4 5 8.8l4.6-5.4' fill='none' stroke='%23f5f5f6' stroke-width='1.6'/%3E%3C/svg%3E") center / 80% no-repeat; }
+.werke section { scroll-margin-top: 1rem; }
+.werke h2 { margin-top: clamp(3.5rem, 6.5vw, 5rem); font-size: var(--s2); line-height: 1.12; letter-spacing: -.012em; }
+/* Zählzeile und Schalter stehen nebeneinander. Reicht der Platz nicht, rückt der Schalter in die nächste Zeile an die linke Kante. */
+.anzahl { display: flex; flex-wrap: wrap; align-items: center; column-gap: .75rem; margin-top: .5rem; }
+.arbeiten { margin-top: 1.25rem; border-bottom: 1px solid var(--linie); }
+.arbeiten li { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: 0 1rem; padding-block: .5rem 1.125rem; border-top: 1px solid var(--linie); }
+.arbeiten .jahr { padding-top: .5625rem; color: var(--leise); }
+.titel a { display: block; padding-block: .625rem; line-height: 1.4; text-decoration-color: var(--linie); }
+.wer strong { color: var(--tinte); font-weight: 600; }
+.wo { margin-top: .125rem; }
+.wo a { padding-block: .7rem; color: var(--tinte); }
+.zurueck { margin-top: 2rem; }
+
+/* Mauszeiger: Hervorhebung nur dort, wo es einen Zeiger gibt. Auf dem Handy bliebe sie nach jedem Tippen stehen. */
+@media (hover: hover) {
+  a:hover { text-decoration-thickness: 3px; }
+  .kopf li a:hover::after { transform: scaleX(1); }
+  .wege .knopf:hover { background: var(--hell); }
+  .gross a:hover { text-decoration-thickness: 4px; }
+  .titel a:hover, .themenwahl a:hover { text-decoration-color: var(--sand-tief); }
+  .themenwahl a:hover { text-decoration-line: underline; }
+}
 
 /* Sehr schmal oder sehr große Schrift */
 @media (max-width: 22.49em) {
@@ -181,6 +265,9 @@ a:hover { text-decoration-thickness: 3px; }
   body { overflow-wrap: anywhere; }
   h2, h3, p, dt, dd { hyphens: auto; }
   .jahre div { grid-template-columns: minmax(0, 1fr); }
+  .arbeiten li { grid-template-columns: minmax(0, 1fr); }
+  .arbeiten .jahr { padding-top: .5rem; }
+  .titel a { padding-top: .125rem; }
 }
 @media (max-width: 18em) {
   .kopf { position: relative; }
@@ -193,6 +280,9 @@ a:hover { text-decoration-thickness: 3px; }
   .kopf.immer-name .kopf-name { display: flex; }
   .kopf.immer-name nav { flex: none; }
 }
+@media (max-width: 47.49em) {
+  .reihe .zweite { display: none; }                  /* das Raster im ersten Bild zeigt alle zwölf Schichten */
+}
 
 @media (min-width: 40em) {
   :root { --kopf: 4.5rem; }
@@ -201,58 +291,65 @@ a:hover { text-decoration-thickness: 3px; }
   .js .kopf.ganz-oben { background-color: transparent; }
   .auftakt { margin-top: calc(-1 * var(--kopf)); padding-top: var(--kopf); }
 
-  .profil { --bild: clamp(11.25rem, 18.4vw, 16.5rem); }
+  .profil { --bild: clamp(11.25rem, 15.5vw, 13.9375rem); }
   .profil .rahmen { grid-template-columns: var(--bild) minmax(0, 1fr); align-items: start; }
+  .pfeifen { max-width: 28rem; }
 }
 
 @media (min-width: 47.5em) {
   /* Die Hand steht rechts und läuft nach unten aus dem Bild, ihr Kleinfinger schließt mit dem Rahmen ab */
-  .auftakt { --oben: calc(var(--kopf) + 6vh); --hoehe: clamp(36rem, min(100vh - 4rem, 92vw), 60rem); --mm: calc(var(--hoehe) / 228); min-height: var(--hoehe); padding: 0 0 2rem; }
-  @supports (height: 1svh) { .auftakt { --hoehe: clamp(36rem, min(100svh - 4rem, 92vw), 60rem); } }
+  .auftakt { --oben: calc(var(--kopf) + 6vh); --hoehe: clamp(44rem, min(100vh - 4rem, 92vw), 60rem); --mm: calc(var(--hoehe) / 228); min-height: var(--hoehe); padding: 0 0 2rem; }
+  @supports (height: 1svh) { .auftakt { --hoehe: clamp(44rem, min(100svh - 4rem, 92vw), 60rem); } }
   .teil-a { padding-top: var(--oben); }
   .teil-b { padding-block: 0; }
   .teil-a > * { max-width: min(36rem, 100% - 111 * var(--mm)); }
   .auftakt h1 { font-size: clamp(4.25rem, min(9.7vw, 16.4vh), 9.5rem); }
   .teil-b > * { max-width: min(29rem, 100% - 120 * var(--mm)); }
   .auftakt .kurz { margin-top: 1.25rem; }
-  .aufnahme { position: absolute; top: calc(var(--oben) - 9 * var(--mm)); right: calc(max(var(--rand), (100% - 75rem) / 2) - 28 * var(--mm)); margin: 0; }
+  /* Wächst der Text über die Hand hinaus, etwa bei großer Browserschrift, rückt sie nach unten, damit der Unterarm aus dem Bild läuft */
+  .aufnahme { position: absolute; top: max(var(--oben) - 9 * var(--mm), 100% - 223 * var(--mm)); right: calc(max(var(--rand), (100% - 75rem) / 2) - 28 * var(--mm)); margin: 0; }
   .klaviatur { mask: url(#blende-links); }
 
-  .fragen, .wege-zwei, .kontakt-zwei, .lehre dl, .reihe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .quelle span { display: block; margin-top: .125rem; }
+  .kontakt-zwei, .lehre dl, .reihe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .jahre div { grid-template-columns: 7.75rem minmax(0, 1fr); gap: 0 1.25rem; }
-  .themen li { grid-template-columns: minmax(0, 5fr) minmax(0, 4.4fr) minmax(0, 2.6fr); align-items: baseline; }
-  .themen strong { display: block; margin: 0; }
-  .fragen .alle { align-self: end; flex-direction: column; }
+  .themen li { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: baseline; }
+  .themen h3 { grid-row: span 2; }
+  .themen li > p { grid-column: 2; }
   .orgel .rahmen { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
   .fuss .rechts { margin-left: auto; }
+  .arbeiten li { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 1.25rem; }
 }
 
 @media (min-width: 60em) {
-  .bildzeile { margin-left: calc(50% + var(--spalt) / 2); }
+  .anfang { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--spalt); align-items: baseline; align-items: last baseline; }
+  .anfang .vorspann { margin-top: 0; }
+  .anfang .mehr { grid-column: 2; }
   .rollen > div { display: grid; grid-template-columns: minmax(0, 1fr) calc(50% + var(--bild) / 2); gap: 0 var(--spalt); align-items: baseline; }
-  .rollen h3 { grid-row: span 2; font-size: clamp(1.5rem, 1.9vw, 1.75rem); }
+  .rollen h3 { grid-row: span 2; }
   .rollen p { grid-column: 2; }
   .rollen h3 + p { margin-top: 0; }
-  .themen li { grid-template-columns: calc(50% - var(--spalt) / 2) minmax(0, 3fr) minmax(0, 2fr); }
 
-  .fragen article:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: inherit; column-gap: var(--spalt); }
-  .fragen article:first-child h3 { grid-row: span 2; font-size: 2.8125rem; line-height: 1.1; letter-spacing: -.014em; }
-  .fragen article:first-child .antwort { margin-top: .5rem; font-size: 1.3125rem; line-height: 1.5; }
+  .linie { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .linie .frage { position: sticky; top: calc(var(--kopf) + 2rem); }
+  .wege-zwei { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Bewegung: Beim Öffnen wird die Aufnahme belichtet, danach leuchtet das a' auf. Sonst nichts. */
+/* Bewegung: Beim Öffnen wird die Aufnahme belichtet, danach leuchtet das a' auf. Die Hand ist von Anfang an zu sehen,
+   damit das größte Bild der Seite nicht erst nach der Einblendung als geladen gilt. Zwischen den Seiten blendet der Browser weich über. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .aufnahme img { animation: belichten 1s ease-out backwards; }
-  .aufnahme .a1 { animation: belichten .8s ease-out .7s backwards; }
-  @keyframes belichten { from { opacity: 0; } }
+  .aufnahme img { animation: belichten .6s ease-out backwards; }
+  .aufnahme .a1 { animation: aufleuchten .8s ease-out .7s backwards; }
+  @keyframes belichten { from { opacity: .3; } }
+  @keyframes aufleuchten { from { opacity: 0; } }
+  @view-transition { navigation: auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 @media print {
   html { font-size: 11.5px; }
-  .kopf, .sprung, .wege, .aufnahme, .bildzeile, .schichten, .pfeifen, .randnotiz, .fuss { display: none !important; }
+  .kopf, .sprung, .wege, .aufnahme, .bildzeile, .schichten, .pfeifen, .randnotiz, .fuss, .themenwahl, .umschalter, .zurueck, .linse-knopf, .aufdecken, .anfang .mehr, .alle { display: none !important; }
+  body { display: block !important; min-height: 0 !important; }
   .nach-aussen::after { content: none; }
   body, .auftakt, .orgel { background: #fff; color: #000; }
   .auftakt { min-height: 0; margin: 0; padding: 0; }
@@ -262,15 +359,26 @@ a:hover { text-decoration-thickness: 3px; }
   .teil-b { padding-top: .75rem; }
   .teil-a > *, .teil-b > *, .orgel p { max-width: none; }
   .rahmen { width: 100%; }
-  .abschnitt { padding-block: 26pt 0; }
-  .fragen, .wege-zwei, .kontakt-zwei, .lehre dl { grid-template-columns: 1fr 1fr; gap: 16pt 24pt; margin-top: 16pt; }
-  .quelle span { display: block; }
+  .abschnitt, #forschung + #werdegang { padding-block: 26pt 0; }
+  .wege-zwei, .kontakt-zwei, .lehre dl { grid-template-columns: 1fr 1fr; gap: 16pt 24pt; margin-top: 16pt; }
+  .linien { margin-top: 14pt; }
+  .linie { grid-template-columns: 2fr 3fr; gap: 0 24pt; padding-block: 12pt; }
+  .linie .frage { position: static; }
+  .belege { margin-top: 8pt; }
+  .belege li { padding-block: 6pt; }
+  .punkte svg { max-width: 15rem; }
   .orgel .rahmen { display: block; }
   .themen { margin-top: 14pt; }
-  .themen li { grid-template-columns: 5fr 5fr 3fr; padding-block: 8pt; align-items: baseline; }
+  .themen li { grid-template-columns: 1fr 1fr; padding-block: 8pt; align-items: baseline; }
+  .themen h3 { grid-row: span 2; }
+  .themen li > p { grid-column: 2; }
   .rollen { gap: 14pt; }
-  .lehre { margin-top: 26pt; padding-top: 14pt; }
+  .lehre { margin-top: 20pt; }
   .jahre div { padding-block: 5pt; }
-  h2, .vorspann { break-after: avoid; }
-  article, .rollen > div, .themen li, .lehre, .wege-zwei, .kontakt-zwei { break-inside: avoid; }
+  .werke, .recht { padding-block: 0; }
+  .werke h2 { margin-top: 22pt; }
+  .arbeiten li { padding-block: 2pt 6pt; }
+  .titel a { padding-block: 3pt 1pt; }
+  h2, h3, .vorspann, .anzahl { break-after: avoid; }
+  .belege li, .punkte, .rollen > div, .themen li, .lehre dl > div, .wege-zwei, .kontakt-zwei, .arbeiten li { break-inside: avoid; }
 }

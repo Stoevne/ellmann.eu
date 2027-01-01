@@ -1,5 +1,5 @@
 /* ellmann.eu: die Linse über der Röntgenhand. In ihr sieht man dieselben Knochen räumlich, wie in einer 3D-Rekonstruktion aus der CT.
-   Am Rechner folgt sie der Maus. Auf dem Handy lässt sie sich zur Seite ziehen oder mit einem Tippen versetzen, Wischen nach oben und
+   Am Rechner folgt sie der Maus oder den Pfeiltasten. Auf dem Handy lässt sie sich zur Seite ziehen oder mit einem Tippen versetzen, Wischen nach oben und
    unten scrollt wie immer. Das Glas entsteht hier im Browser, ohne fremde Bibliothek. Kann ein Browser kein WebGL, fehlt nur die Linse. */
 (async () => {
   'use strict';
@@ -24,7 +24,7 @@
   const bild = new Image();
   bild.fetchPriority = 'low';
   bild.src = feld.dataset.raum;
-  await bild.decode();
+  try { await bild.decode(); } catch { return; }      // fehlt das Bild, fehlt nur die Linse
 
   const ECKEN = `#version 300 es
     out vec2 v;
@@ -146,11 +146,26 @@
   for (const ende of ['pointerup', 'pointercancel']) flaeche.addEventListener(ende, () => { griff = null; });
   feld.addEventListener('click', (e) => { selbst = true; gleite(...stelle(e), 60, 12); });
   addEventListener('scroll', () => { if (steht && !selbst) gleite(...heim()); }, { passive: true });
-  flaeche.addEventListener('webglcontextlost', () => flaeche.remove());
+  // Tastatur: Der Knopf erscheint erst, wenn man mit Tab bei ihm ankommt. Die Pfeiltasten versetzen die Linse um 8 Millimeter der Hand.
+  // Er steht in der Bildzeile und nicht im Bild: Dort verdeckte er die Linse, und Eingabe- oder Leertaste galten als Klick ins Bild.
+  const knopf = document.createElement('button');
+  knopf.type = 'button';
+  knopf.className = 'linse-knopf';
+  knopf.textContent = 'Linse mit den Pfeiltasten bewegen';
+  const schritt = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] };
+  knopf.addEventListener('keydown', (e) => {
+    if (!schritt[e.key]) return;
+    e.preventDefault(); clearTimeout(heimweg); selbst = true;
+    gleite(ziel[0] + schritt[e.key][0], ziel[1] + schritt[e.key][1], 150, 19);
+  });
+  knopf.addEventListener('click', (e) => e.stopPropagation());
+  knopf.addEventListener('blur', () => { if (selbst) zurueck(); });
+  flaeche.addEventListener('webglcontextlost', () => { flaeche.remove(); knopf.remove(); });
 
   // Auftritt nach der Belichtung: Sie wächst aus der leuchtenden Taste und gleitet am Mittelfinger entlang zur Handwurzel
   setTimeout(() => {
     feld.append(flaeche);
+    (document.querySelector('.bildzeile') || feld).append(knopf);
     new ResizeObserver(() => {
       skala = feld.getBoundingClientRect().width / BREIT;
       flaeche.width = flaeche.height = Math.round(2 * HALB * skala * Math.min(devicePixelRatio, 3));
